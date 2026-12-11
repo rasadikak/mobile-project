@@ -1,113 +1,147 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Orbit — Space & Science Discovery App
 
-# Getting Started
+**Course:** IN3210 Mobile Applications Development — Assignment 2  
+**Index Number:** `234177J`  
+**Domain (Last digit `7`):** Space & Science — *"Orbit"*  
+**Twist (2nd-last digit `7`):** Infinite Scroll (paginated loading, loading-more footer, pull-to-refresh, no duplicate items)  
+**Bonus Feature:** Persisted Dark / Light Mode toggle (`AsyncStorage` + Redux Toolkit)
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Features Implemented
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Authentication & Secure Token Storage**
+  - Login and Registration screens built with `react-hook-form` + `zod` validation.
+  - Authenticates against DummyJSON (`POST /auth/login`, `POST /users/add`, `GET /auth/me`).
+  - Access tokens are stored strictly in the OS Keychain / Keystore using `react-native-keychain` (never in `AsyncStorage` or `MMKV`).
+  - Logout clears the Keychain session and resets Redux auth state.
+  - Authenticated user's full name is displayed in the Home header (`Hello, <Name>`).
+- **Navigation (Typed)**
+  - Separate `AuthNavigator` (`Login`, `Register`) and `MainNavigator` (bottom tabs: `Home` and `Favourites`, each with a stack leading to `ArticleDetails`).
+  - Route params are strictly typed in `src/navigation/types.ts`; `ArticleDetailsScreen` receives only `{ articleId: number }` and fetches its own data.
+- **Space & Science Feed + Infinite Scroll Twist**
+  - Consumes Spaceflight News API v4 (`GET /v4/articles/?limit=12&offset=...` and `GET /v4/articles/{id}/`).
+  - Handles initial loading, error (with Retry), and empty states.
+  - Infinite scroll via `FlatList` (`onEndReached`), a bottom `InfiniteScrollFooter` loading indicator (with retry-more on page error and end-of-feed message), pull-to-refresh (`RefreshControl`), and ID-based deduplication.
+- **Favourites Persistence**
+  - Toggle bookmark from both article cards and the Details screen.
+  - Favourites list persists across app restarts via `@react-native-async-storage/async-storage`.
+- **UI, Theme Tokens & Responsiveness**
+  - Centralized theme tokens (`colors`, `spacing`, `radii`, `typography`, `MIN_TOUCH_TARGET = 48`) in `src/theme/tokens.ts`.
+  - Uses `Feather` icons (`react-native-vector-icons/Feather`) consistently across all screens.
+  - Responsive 1-column (phone) / 2-column (tablet/wide screen) grid via `useWindowDimensions` and minimum 48 dp touch targets on interactive controls.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
+## Tech Stack
+
+- **React Native CLI** (`0.89.0`, TypeScript)
+- **Navigation:** `@react-navigation/native`, `@react-navigation/native-stack`, `@react-navigation/bottom-tabs`
+- **State Management:** `@reduxjs/toolkit`, `react-redux`
+- **Forms & Validation:** `react-hook-form`, `@hookform/resolvers`, `zod`
+- **Secure Storage:** `react-native-keychain`
+- **Local Persistence:** `@react-native-async-storage/async-storage`
+- **Icons:** `react-native-vector-icons/Feather`
+- **Testing & Quality:** Jest, TypeScript (`tsc --noEmit`), ESLint
+
+---
+
+## Setup & Running Locally
+
+### Prerequisites
+
+- Node.js `>= 22.11.0`
+- Android Studio with Android SDK & an Emulator (or physical Android device with USB debugging)
+- Java JDK configured for Android Gradle builds
+
+### Installation
+
+```bash
+npm install
+```
+
+### Run on Android
+
+```bash
 npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# In a second terminal:
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+### Run on iOS (macOS only)
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
-
-```sh
-# Using npm
+```bash
+bundle exec pod install --project-directory=ios
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+### Quality Checks & Tests
 
-```sh
-npx react-native spm update
+```bash
+npm test            # Run all Jest unit tests
+npx tsc --noEmit    # TypeScript type check
+npm run lint        # ESLint check
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+### Demo Credentials
 
-```sh
-npx react-native spm add --deintegrate
+On the Login screen you can tap **"Use Demo Account (emilys)"** or enter:
+- **Username:** `emilys`
+- **Password:** `emilyspass`
+
+You can also open **Create an account** to test simulated registration (`POST https://dummyjson.com/users/add`), which redirects back to Login with your username prefilled.
+
+---
+
+## Screenshots
+
+> Add captured emulator screenshots to `docs/screenshots/` before final submission.
+
+| Login | Home (Infinite Scroll) | Details | Favourites | Dark / Light Toggle |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Favourites](docs/screenshots/favourites.png) | ![Theme](docs/screenshots/theme.png) |
+
+---
+
+## Architecture Overview
+
+The codebase uses a **feature-based folder structure** under `src/` that keeps API calls, Redux state, validation, storage, and UI cleanly decoupled:
+
+```text
+src/
+  app/
+    AppProviders.tsx        # Redux Provider, SafeAreaProvider, startup hydration
+    store.ts                # Configured Redux store + typed dispatch/selector hooks
+  components/
+    FormTextInput.tsx       # Shared input with Feather icons & password toggle
+  features/
+    auth/                   # DummyJSON auth API, Zod schemas, Keychain thunks, Login/Register
+    articles/               # Spaceflight API, paginationUtils, articlesSlice, cards & screens
+    favourites/             # Favourites slice + AsyncStorage persistence + FavouritesScreen
+  navigation/               # Typed param lists, AuthNavigator, MainNavigator, RootNavigator
+  services/                 # apiClient (fetch + timeout), secureStorage (Keychain), localStorage
+  theme/                    # Centralized tokens (light & dark), themeSlice, useAppTheme
+  utils/                    # Date formatting and responsive breakpoint helpers
 ```
 
-#### Using CocoaPods instead
+---
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+## State Management Choice
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+I chose **Redux Toolkit with `createAsyncThunk`** (rather than RTK Query or Redux-Saga) because our Infinite Scroll twist requires explicit, predictable control over pagination offsets, pull-to-refresh resets, concurrent-fetch guards, and duplicate-ID filtering across shifting live news pages. `createAsyncThunk` provides a built-in `condition` callback to block overlapping `onEndReached` dispatches while keeping reducer transitions pure and straightforward to unit-test with Jest.
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
+---
 
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
+## Key Decisions
 
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+1. **Choosing Spaceflight News API v4 for Domain 7 + Twist 7:**  
+   Spaceflight News API v4 provides native `limit` and `offset` query pagination along with `count` and `next` metadata, high-resolution article photography, and a dedicated `/v4/articles/{id}/` endpoint—without requiring API keys or hitting `DEMO_KEY` hourly rate limits like NASA APOD. That made it an ideal fit for both infinite scrolling and ID-driven Details loading.
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+2. **How the Infinite Scroll Twist Works Without Duplicates:**  
+   Live news feeds shift as new articles are published, so fetching `offset=12` after `offset=0` can return items already seen at the bottom of page 1. To prevent duplicate keys and repeated cards in `FlatList`, `fetchMoreArticlesThunk` uses Redux Toolkit's `condition` option to ignore triggers while `loadingMore`, `refreshing`, or `!hasMore` is active, and `mergeUniqueArticles` in `src/features/articles/paginationUtils.ts` filters incoming pages against a `Set` of existing article IDs before appending.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+3. **Strict Separation of Secure vs. Non-Secret Storage:**  
+   Per security best practices, DummyJSON access tokens are stored exclusively via `react-native-keychain` (`src/services/secureStorage.ts`) with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`, and validated on app launch via `/auth/me`. Non-sensitive user data—bookmarked articles and the Dark/Light mode preference—is persisted separately in `AsyncStorage` (`src/services/localStorage.ts`).
 
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+4. **Feature-Based Modularity & Centralized Design Tokens:**  
+   Grouping files by domain (`auth`, `articles`, `favourites`) instead of flat `screens/` and `reducers/` folders makes each feature self-contained and easy to navigate. All colors, spacing, typography, radii, and the 48 dp minimum touch target constant live in `src/theme/tokens.ts`, allowing the bonus Dark Mode toggle to restyle every screen and navigator uniformly from one source of truth.
