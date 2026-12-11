@@ -36,10 +36,7 @@ export function RootNavigator() {
           styles.splashContainer,
           {backgroundColor: theme.colors.background},
         ]}>
-        <StatusBar
-          barStyle={theme.colors.statusBarStyle}
-          backgroundColor={theme.colors.background}
-        />
+        <StatusBar barStyle={theme.colors.statusBarStyle} />
         <Icon name="compass" size={40} color={theme.colors.primary} />
         <Text
           style={[
@@ -59,10 +56,7 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      <StatusBar
-        barStyle={theme.colors.statusBarStyle}
-        backgroundColor={theme.colors.surface}
-      />
+      <StatusBar barStyle={theme.colors.statusBarStyle} />
       {isAuthenticated ? <MainNavigator /> : <AuthNavigator />}
     </NavigationContainer>
   );
