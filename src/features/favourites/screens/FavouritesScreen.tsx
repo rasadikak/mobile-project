@@ -117,7 +117,8 @@ export function FavouritesScreen({navigation}: Props) {
           <Text
             style={[
               theme.typography.bodySmall,
-              {color: theme.colors.textSecondary, marginTop: 2},
+              styles.countSubtitle,
+              {color: theme.colors.textSecondary},
             ]}>
             {favourites.length}{' '}
             {favourites.length === 1 ? 'saved briefing' : 'saved briefings'}
@@ -143,9 +144,9 @@ export function FavouritesScreen({navigation}: Props) {
             <Text
               style={[
                 theme.typography.caption,
+                styles.clearText,
                 {
                   color: theme.colors.danger,
-                  fontWeight: '700',
                   marginLeft: theme.spacing.xs,
                 },
               ]}>
@@ -199,10 +200,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  countSubtitle: {
+    marginTop: 2,
+  },
   clearButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  clearText: {
+    fontWeight: '700',
   },
   columnWrapper: {
     gap: 14,

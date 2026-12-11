@@ -160,7 +160,8 @@ export function HomeScreen({navigation}: Props) {
             numberOfLines={1}
             style={[
               theme.typography.bodySmall,
-              {color: theme.colors.textSecondary, marginTop: 2},
+              styles.userSubtitle,
+              {color: theme.colors.textSecondary},
             ]}>
             Hello, {displayName}
             {totalCount > 0 ? ` · ${items.length} of ${totalCount}` : ''}
@@ -283,6 +284,9 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  userSubtitle: {
+    marginTop: 2,
   },
   headerActions: {
     flexDirection: 'row',

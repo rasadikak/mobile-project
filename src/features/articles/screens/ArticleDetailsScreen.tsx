@@ -156,7 +156,8 @@ export function ArticleDetailsScreen({route}: Props) {
               <Text
                 style={[
                   theme.typography.caption,
-                  {color: theme.colors.primary, fontWeight: '700'},
+                  styles.boldText,
+                  {color: theme.colors.primary},
                 ]}>
                 {selectedArticle.news_site}
               </Text>
@@ -232,7 +233,6 @@ export function ArticleDetailsScreen({route}: Props) {
                     ? theme.colors.primary
                     : theme.colors.surface,
                   borderColor: theme.colors.primary,
-                  borderWidth: 1,
                   borderRadius: theme.radii.md,
                   minHeight: theme.minTouchTarget,
                   marginBottom: theme.spacing.md,
@@ -268,7 +268,6 @@ export function ArticleDetailsScreen({route}: Props) {
                 {
                   backgroundColor: theme.colors.surfaceElevated,
                   borderColor: theme.colors.border,
-                  borderWidth: 1,
                   borderRadius: theme.radii.md,
                   minHeight: theme.minTouchTarget,
                 },
@@ -346,5 +345,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
+    borderWidth: 1,
+  },
+  boldText: {
+    fontWeight: '700',
   },
 });

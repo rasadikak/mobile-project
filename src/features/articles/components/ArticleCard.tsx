@@ -81,7 +81,8 @@ export function ArticleCard({
               numberOfLines={1}
               style={[
                 theme.typography.caption,
-                {color: theme.colors.primary, fontWeight: '700'},
+                styles.boldText,
+                {color: theme.colors.primary},
               ]}>
               {article.news_site}
             </Text>
@@ -134,13 +135,13 @@ export function ArticleCard({
                   borderRadius: theme.radii.sm,
                   marginLeft: theme.spacing.sm,
                   paddingHorizontal: theme.spacing.sm,
-                  paddingVertical: 2,
                 },
               ]}>
               <Text
                 style={[
                   theme.typography.caption,
-                  {color: theme.colors.primary, fontWeight: '700'},
+                  styles.boldText,
+                  {color: theme.colors.primary},
                 ]}>
                 Featured
               </Text>
@@ -211,5 +212,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  featuredBadge: {},
+  featuredBadge: {
+    paddingVertical: 2,
+  },
+  boldText: {
+    fontWeight: '700',
+  },
 });
