@@ -84,7 +84,7 @@ export function FormTextInput({
             theme.typography.body,
             {
               color: theme.colors.textPrimary,
-              paddingRight: secureTextEntry ? 0 : theme.spacing.md,
+              paddingRight: secureTextEntry ? styles.noRightPad.paddingRight : theme.spacing.md,
             },
           ]}
         />
@@ -141,6 +141,9 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     paddingVertical: 10,
+  },
+  noRightPad: {
+    paddingRight: 0,
   },
   eyeButton: {
     alignItems: 'center',

@@ -234,15 +234,17 @@ export function LoginScreen({navigation, route}: Props) {
               testID="login-submit-button"
               accessibilityRole="button"
               disabled={authLoading}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => {
+                handleSubmit(onSubmit)();
+              }}
               style={[
                 styles.primaryButton,
+                authLoading && styles.disabledButton,
                 {
                   backgroundColor: theme.colors.primary,
                   borderRadius: theme.radii.md,
                   minHeight: theme.minTouchTarget,
                   marginTop: theme.spacing.sm,
-                  opacity: authLoading ? 0.75 : 1,
                 },
               ]}>
               {authLoading ? (
@@ -285,10 +287,10 @@ export function LoginScreen({navigation, route}: Props) {
               <Text
                 style={[
                   theme.typography.bodySmall,
+                  styles.demoButtonText,
                   {
                     color: theme.colors.textPrimary,
                     marginLeft: theme.spacing.sm,
-                    fontWeight: '600',
                   },
                 ]}>
                 Use Demo Account (emilys)
@@ -312,7 +314,7 @@ export function LoginScreen({navigation, route}: Props) {
                   {color: theme.colors.textSecondary},
                 ]}>
                 New to Orbit?{' '}
-                <Text style={{color: theme.colors.primary, fontWeight: '700'}}>
+                <Text style={[styles.boldText, {color: theme.colors.primary}]}>
                   Create an account
                 </Text>
               </Text>
@@ -376,5 +378,14 @@ const styles = StyleSheet.create({
   linkButton: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  disabledButton: {
+    opacity: 0.75,
+  },
+  demoButtonText: {
+    fontWeight: '600',
+  },
+  boldText: {
+    fontWeight: '700',
   },
 });

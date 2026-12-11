@@ -270,15 +270,17 @@ export function RegisterScreen({navigation}: Props) {
               testID="register-submit-button"
               accessibilityRole="button"
               disabled={registerLoading}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => {
+                handleSubmit(onSubmit)();
+              }}
               style={[
                 styles.primaryButton,
+                registerLoading && styles.disabledButton,
                 {
                   backgroundColor: theme.colors.primary,
                   borderRadius: theme.radii.md,
                   minHeight: theme.minTouchTarget,
                   marginTop: theme.spacing.sm,
-                  opacity: registerLoading ? 0.75 : 1,
                 },
               ]}>
               {registerLoading ? (
@@ -343,5 +345,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
+  },
+  disabledButton: {
+    opacity: 0.75,
   },
 });
