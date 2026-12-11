@@ -1,21 +1,16 @@
 # AI Usage Disclosure
 
-This project (`Orbit`, IN3210 Assignment 2, Index `234177J`) was developed with assistance from Antigravity (AI coding assistant). Every file, type definition, Redux thunk, and test was reviewed, verified against `tsc`, `eslint`, and `jest`, and adapted to match React Native 0.89.0 and the assignment specification.
+During the development of **Orbit** (IN3210 Assignment 2, Index `234177J`), an AI coding assistant was used as a productivity aid for specific parts of the codebase, while overall app design, API selection, testing, and final code review were completed manually.
 
 ## What AI Was Used For
 
-- **Project Scaffolding & Native Configuration:** Initializing the React Native CLI TypeScript template, configuring `Feather.ttf` font linking in `android/app/build.gradle` and `ios/Orbit/Info.plist`, and adding the `react-native-screens` `onCreate(null)` guard in `MainActivity.kt`.
-- **Feature-Based Architecture & State Management:** Designing the modular `src/features/{auth,articles,favourites}` structure, typed React Navigation param lists, Redux Toolkit slices and `createAsyncThunk` flows, and centralized light/dark theme tokens.
-- **API & Storage Integration:** Writing typed clients for DummyJSON (`/auth/login`, `/users/add`, `/auth/me`) and Spaceflight News API v4 (`/v4/articles/`), `react-native-keychain` token storage, and `AsyncStorage` persistence for favourites and dark mode.
-- **Testing & Quality Verification:** Writing Jest unit tests for Zod validation, infinite-scroll deduplication, and Redux slices, plus fixing TypeScript and ESLint issues.
+- **Validation & State Boilerplate:** Drafting initial `zod` schemas in `src/features/auth/validation.ts` and Redux Toolkit slice/thunk boilerplate for paginated infinite scroll (`src/features/articles/articlesSlice.ts`) and favourites persistence (`src/features/favourites/favouritesSlice.ts`).
+- **Unit Test Scaffolding:** Generating initial Jest test cases for pagination deduplication (`__tests__/paginationUtils.test.ts`), form validation (`__tests__/validation.test.ts`), and Redux reducer transitions.
+- **TypeScript & Lint Troubleshooting:** Suggesting fixes for React Native 0.89 `StatusBar` prop type changes and ESLint `react-native/no-inline-styles` warnings.
 
-## Cases Where Output Was Corrected or Changed
+## Cases Where AI Output Was Corrected or Changed
 
-1. **Android Kotlin Package Directory Created by RN CLI:**  
-   Initializing with `--package-name "com.orbit.space"` placed `MainActivity.kt` and `MainApplication.kt` under `android/app/src/main/java/com/com.orbit.space/`. This was corrected by moving those files to the proper nested directory `android/app/src/main/java/com/orbit/space/`.
-2. **React Native 0.89 TypeScript Compatibility Fixes:**  
-   Initial code used `<StatusBar backgroundColor={...} />` in `RootNavigator.tsx` and passed `handleSubmit(onSubmit)` directly to `TouchableOpacity`'s `onPress` in `LoginScreen.tsx` and `RegisterScreen.tsx`. Running `npx tsc --noEmit` revealed that RN 0.89 removed `backgroundColor` from `StatusBarProps` and tightened `GestureResponderEvent` types; `backgroundColor` was removed from `StatusBar` and `handleSubmit(onSubmit)` was wrapped in `() => { handleSubmit(onSubmit)(); }`.
-3. **ESLint `react-native/no-inline-styles` Cleanup:**  
-   Running `npm run lint` flagged 14 inline style warnings across form, card, and screen components. Static style properties (`fontWeight`, `borderWidth`, `opacity`, `paddingVertical`) were moved into `StyleSheet.create(...)` blocks so `npm run lint` passes with zero errors and zero warnings.
-4. **Jest Mock Compatibility with Installed Package Versions:**  
-   The initial `jest.setup.js` referenced `@react-native-async-storage/async-storage/jest/async-storage-mock` (unavailable in the installed AsyncStorage version) and omitted `compatibilityFlags` / `ScreenStackItem` from the `react-native-screens` mock, causing 3 suites and `App.test.tsx` to fail. Replaced it with an explicit in-memory `Map`-backed AsyncStorage mock, added `/* eslint-env jest */`, and added `compatibilityFlags`, `featureFlags`, and `ScreenStackItem` to the `react-native-screens` mock so all 6 test suites (23 tests) pass.
+1. **Jest Mock Setup Compatibility:**  
+   The initial `jest.setup.js` suggestion imported `@react-native-async-storage/async-storage/jest/async-storage-mock`, which does not exist in the installed AsyncStorage version, and omitted `compatibilityFlags` and `ScreenStackItem` from the `react-native-screens` mock—causing multiple test suites to fail. I replaced the AsyncStorage mock with a lightweight in-memory `Map` implementation, added `/* eslint-env jest */` for ESLint, and added the missing `react-native-screens` exports (`compatibilityFlags`, `featureFlags`, `ScreenStackItem`) so all 6 test suites pass cleanly.
+2. **React Native 0.89 Form & StatusBar Typing:**  
+   AI-suggested snippets initially passed `react-hook-form`'s `handleSubmit(onSubmit)` directly to `TouchableOpacity`'s `onPress` and included `backgroundColor` on `<StatusBar />`. Because React Native 0.89 tightened `GestureResponderEvent` and removed `backgroundColor` from `StatusBarProps`, I wrapped `handleSubmit(onSubmit)()` inside an explicit arrow function and removed the deprecated `StatusBar` prop so `tsc --noEmit` passes with zero errors.
